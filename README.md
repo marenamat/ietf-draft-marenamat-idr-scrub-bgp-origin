@@ -4,10 +4,10 @@
 
 This is the working area for the individual Internet-Draft, "Scrubbing BGP ORIGIN Attribute".
 
-* [Editor's Copy](https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/#go.draft-marenamat-idr-scrub-bgp-origin.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-marenamat-idr-scrub-bgp-origin)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-marenamat-idr-scrub-bgp-origin)
-* [Compare Editor's Copy to Individual Draft](https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/#go.draft-marenamat-idr-scrub-bgp-origin.diff)
+* [Editor's Copy](https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/#go.draft-marenamat-grow-scrub-bgp-origin.html)
+* [Datatracker Page](https://datatracker.ietf.org/doc/draft-marenamat-grow-scrub-bgp-origin)
+* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-marenamat-grow-scrub-bgp-origin)
+* [Compare Editor's Copy to Individual Draft](https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/#go.draft-marenamat-grow-scrub-bgp-origin.diff)
 
 
 ## Contributing

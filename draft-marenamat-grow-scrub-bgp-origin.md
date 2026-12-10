@@ -2,7 +2,7 @@
 title: "Scrubbing BGP ORIGIN Attribute"
 category: std
 
-docname: draft-marenamat-idr-scrub-bgp-origin-latest
+docname: draft-marenamat-grow-scrub-bgp-origin-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
 updates: 4271, 7606
@@ -20,7 +20,7 @@ venue:
   mail: "idr@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/idr/"
   github: "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin"
-  latest: "https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/draft-marenamat-idr-scrub-bgp-origin.html"
+  latest: "https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-origin/draft-marenamat-grow-scrub-bgp-origin.html"
 
 author:
   - fullname: "Maria Matejka"
