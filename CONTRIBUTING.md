@@ -19,10 +19,10 @@ subject to a Simplified BSD License) in Contributions.
 
 ## Working Group Information
 
-Discussion of this work occurs on the [Inter-Domain Routing
-Working Group mailing list](mailto:idr@ietf.org)
-([archive](https://mailarchive.ietf.org/arch/browse/idr/),
-[subscribe](https://www.ietf.org/mailman/listinfo/idr)).
+Discussion of this work occurs on the [Global Routing Operations
+Working Group mailing list](mailto:grow@ietf.org)
+([archive](https://mailarchive.ietf.org/arch/browse/grow/),
+[subscribe](https://www.ietf.org/mailman/listinfo/grow)).
 In addition to contributions in GitHub, you are encouraged to participate in
 discussions there.
 
@@ -30,7 +30,7 @@ discussions there.
 technical issues needs to occur on the mailing list.
 
 You might also like to familiarize yourself with other
-[Working Group documents](https://datatracker.ietf.org/wg/idr/documents/).
+[Working Group documents](https://datatracker.ietf.org/wg/grow/documents/).
 
 ## How to Contribute
 
