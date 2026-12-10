@@ -1,0 +1,241 @@
+
+
+
+
+Global Routing Operations                                     M. Matejka
+Internet-Draft                                                    CZ.NIC
+Updates: 4271 (if approved)                                    B. Herdes
+Intended status: Standards Track                              Cloudflare
+Expires: 13 June 2027                                   10 December 2026
+
+
+                     Scrubbing BGP ORIGIN Attribute
+              draft-marenamat-grow-scrub-bgp-origin-latest
+
+Abstract
+
+   The ORIGIN attribute no longer serves its original purpose on the
+   Internet.  Yet, the BGP ORIGIN attribute has high priority in the
+   best route selection algorithm, right after the AS_PATH length, and
+   it is being used inconsistently over the Internet to manipulate the
+   route preference.
+
+   This document updates RFC 4271 by proposing new operational guidance
+   around the ORIGIN attribute to better align with the BGP and Internet
+   we have today.
+
+About This Document
+
+   This note is to be removed before publishing as an RFC.
+
+   The latest revision of this draft can be found at
+   https://marenamat.github.io/ietf-draft-marenamat-idr-scrub-bgp-
+   origin/draft-marenamat-grow-scrub-bgp-origin.html.  Status
+   information for this document may be found at
+   https://datatracker.ietf.org/doc/draft-marenamat-grow-scrub-bgp-
+   origin/.
+
+   Discussion of this document takes place on the Global Routing
+   Operations Working Group mailing list (mailto:grow@ietf.org), which
+   is archived at https://mailarchive.ietf.org/arch/browse/grow/.
+   Subscribe at https://www.ietf.org/mailman/listinfo/grow/.
+
+   Source for this draft and an issue tracker can be found at
+   https://github.com/marenamat/ietf-draft-marenamat-idr-scrub-bgp-
+   origin.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 13 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction
+   2.  Conventions and Definitions
+   3.  Update to the BGP ORIGIN attribute values
+   4.  Additional Notes
+   5.  Operational Considerations
+   6.  Security Considerations
+   7.  IANA Considerations
+   8.  References
+     8.1.  Normative References
+     8.2.  Informative References
+   Acknowledgments
+   Authors' Addresses
+
+1.  Introduction
+
+   The original meaning of the BGP ORIGIN attribute goes back to a time
+   when BGP was not the only full Internet routing protocol, and was
+   slowly replacing EGP [RFC904].
+
+   EGP is no longer deployed in production networks, but the ORIGIN
+   attribute has remained as a well-known, mandatory path attribute.
+   Researchers [rewriting-bgp-origin] have found that there are still
+   remnants of the ORIGIN being set to EGP in public BGP routes, meaning
+   it has been purposely written as such by operators.  More
+   importantly, many networks have been found to rewrite the ORIGIN
+   attribute indiscriminately [origin-attribute-manipulation] to the IGP
+   (0) value to become the best path and attract traffic to or from
+   customers versus their competitors.
+
+   This document proposes operational guidance that removes the
+   manipulation and competitiveness associated with the ORIGIN
+   attribute.
+
+2.  Conventions and Definitions
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+3.  Update to the BGP ORIGIN attribute values
+
+   The values of the BGP ORIGIN attribute are specified in Section 4.3
+   of [RFC4271], the Path attribute part, a) ORIGIN (Type Code 1).
+
+   BGP speakers SHOULD NOT originate BGP announcements with the ORIGIN
+   attribute set to any value other than IGP (0), including manually
+   configured static routes.
+
+   Additionally, BGP speakers SHOULD rewrite any well-formed ORIGIN
+   attribute to IGP (0) that they receive from EBGP neighbors, before
+   processing the path attributes any further.
+
+   This document updates Section 5.1.1 of [RFC4271], which states that
+   the ORIGIN attribute is generated by the originating speaker and that
+   its value "SHOULD NOT be changed by any other speaker".  That
+   recommendation does not apply to the rewriting specified above.
+
+   The ongoing revision of the BGP-4 specification
+   [I-D.ietf-idr-bgp4-rfc4271bis] removes that recommendation, so the
+   guidance in this document is consistent with it as well.
+
+4.  Additional Notes
+
+   The ORIGIN scrubbing is designed to happen on the receiving side, so
+   that the best route selection algorithm is entered with it being
+   always zero, effectively rendering the step b) of Section 9.1.2.2 of
+   [RFC4271] void.  Yet, if somebody wants to re-use the attribute
+   locally for any custom purpose, the algorithms are still there.
+
+   For the purposes of route aggregation as of Section 9.2.2.2 of
+   [RFC4271], with the scrubbed ORIGINs on input, all the ORIGINs on the
+   output are also going to be IGP (0).
+
+5.  Operational Considerations
+
+   All the results achievable by manipulating this attribute may be
+   instead achieved by other techniques, most notably by AS_PATH
+   stuffing, LOCAL_PREF, and MED [I-D.ietf-grow-as-path-prepending].
+
+6.  Security Considerations
+
+   Originating a route with a non-zero value of the ORIGIN attribute
+   makes the route prone to unwanted prioritization by the intermediate
+   ASes.  Scrubbing the attribute removes this possible traffic
+   redirection problem.
+
+7.  IANA Considerations
+
+   This document has no IANA actions.
+
+8.  References
+
+8.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC4271]  Rekhter, Y., Ed., Li, T., Ed., and S. Hares, Ed., "A
+              Border Gateway Protocol 4 (BGP-4)", RFC 4271,
+              DOI 10.17487/RFC4271, January 2006,
+              <https://www.rfc-editor.org/rfc/rfc4271>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+8.2.  Informative References
+
+   [I-D.ietf-grow-as-path-prepending]
+              McBride, M., Madory, D., Tantsura, J., Raszuk, R., Li, H.,
+              Heitz, J., and G. S. Mishra, "AS Path Prepending", Work in
+              Progress, Internet-Draft, draft-ietf-grow-as-path-
+              prepending-19, 14 April 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-grow-as-
+              path-prepending-19>.
+
+   [I-D.ietf-idr-bgp4-rfc4271bis]
+              Rekhter, Y., Li, T., Hares, S., and J. Scudder, "A Border
+              Gateway Protocol 4 (BGP-4)", Work in Progress, Internet-
+              Draft, draft-ietf-idr-bgp4-rfc4271bis-08, 8 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-idr-
+              bgp4-rfc4271bis-08>.
+
+   [origin-attribute-manipulation]
+              Xygkou, I. and B. Herdes, "BGP ORIGIN attribute
+              manipulation and its impact on the Internet", 24 July
+              2026, <https://blog.cloudflare.com/bgp-origin-attribute>.
+
+   [rewriting-bgp-origin]
+              Bensley, J., "Rewriting BGP Origin", 22 October 2025,
+              <https://ripe91.ripe.net/programme/meeting-
+              plan/sessions/30/GJ8PFJ/>.
+
+   [RFC904]   Mills, D., "Exterior Gateway Protocol formal
+              specification", RFC 904, DOI 10.17487/RFC904, April 1984,
+              <https://www.rfc-editor.org/rfc/rfc904>.
+
+Acknowledgments
+
+   The authors wish to thank James Bensley, Gert Doering, Wolfgang
+   Tremmel, Ondřej Zajíček, and Alexander Zubkov for valuable comments,
+   suggestions and discussions on the topic and text of the document.
+
+Authors' Addresses
+
+   Maria Matejka
+   CZ.NIC
+   Milesovska 1136/5
+   13000 Praha
+   Czechia
+   Email: maria.matejka@nic.cz, mq@jmq.cz
+
+
+   Bryton Herdes
+   Cloudflare, Inc.
+   Champaign, Illinois
+   United States of America
+   Email: bryton@cloudflare.com
