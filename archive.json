@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T12:44:23.966716+00:00",
+  "timestamp": "2026-12-13T11:26:21.115046+00:00",
   "repo": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
   "labels": [
     {
@@ -63,7 +63,7 @@
       "labels": [],
       "body": "Hi. I propose to update the origin attribute handling. There are comments following for this update and also related thoughts.\r\n\r\nThe idea is that BGP speakers compliant to new RFC could live in a world where the attribute is absent at all. But they should be able to interoperate with legacy speakers for now. We might need request an option to be able to turn off adding of the attribute.\r\n\r\nAlso, as I understand, RFC7606 7.1 rules handling of malformed attribute - for example with bad length. It seems that it not good idea to accept such malformed attributes.\r\n\r\nNext question I have is \"undefined value\" of the attribute - it is actually not quite obvious what that means, I haven't found a definition of it yet. It could be either an absent attribute, or an attribute with the value out of scope of defined values (or even both options). I also suggest to further specify what \"undefined value\" (I prefer the second option). It also seems sensible to include the warning for using undefined values in security section, because those could cause undefined behaviour in legacy BGP speakers.",
       "createdAt": "2025-11-03T16:03:48Z",
-      "updatedAt": "2025-11-03T19:44:45Z",
+      "updatedAt": "2026-12-10T15:44:47Z",
       "baseRepository": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
       "baseRefName": "main",
       "baseRefOid": "4b587977dd2895ed166edf15379b5d65334f20ac",
@@ -116,6 +116,13 @@
           "body": "As I written in e-mail. I'm pro for the throwing off the current attribute semantics, but leaving it for those who use it somehow. I.e. the attribute becomes optional, and recommended to be scrubbed to 0 for interoperability. But we scrub it only for interoperability, i.e. for legacy speakers to be able to talk with us, we do not use it in standard decision making procedures.",
           "createdAt": "2025-11-03T19:44:45Z",
           "updatedAt": "2025-11-03T19:44:45Z"
+        },
+        {
+          "author": "next-hopself",
+          "authorAssociation": "NONE",
+          "body": "Recommend closing this PR as we look at going in a new direction of just operational guidance: https://github.com/marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin/pull/2",
+          "createdAt": "2026-12-10T15:44:47Z",
+          "updatedAt": "2026-12-10T15:44:47Z"
         }
       ],
       "reviews": [
@@ -133,6 +140,34 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 2,
+      "id": "PR_kwDOQNO3688AAAABVyzehA",
+      "title": "Move to GROW: rename draft and rework ORIGIN guidance",
+      "url": "https://github.com/marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin/pull/2",
+      "state": "MERGED",
+      "author": "next-hopself",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "This moves the draft to GROW and reworks the ORIGIN guidance.\r\n\r\n## Changes\r\n\r\n- Renames the draft to `draft-marenamat-grow-scrub-bgp-origin` and retargets the venue to GROW.\r\n- Rewrites the abstract and introduction as operational guidance, citing Cloudflare's analysis of ORIGIN manipulation, and drops the history paragraphs and their references.\r\n- Removes the tolerance of a missing or malformed ORIGIN, which conflicts with RFC 7606 and draft-ietf-idr-bgp4-rfc4271bis. The draft no longer updates RFC 7606.\r\n- Section 3: speakers SHOULD NOT originate an ORIGIN other than IGP (0), and SHOULD rewrite a well-formed ORIGIN received from EBGP neighbors to IGP (0). It states the update to Section 5.1.1 of RFC 4271 and notes that rfc4271bis already removes that recommendation. It no longer deprecates the EGP and INCOMPLETE values or makes ORIGIN optional.\r\n- Removes the option to omit ORIGIN and the BGPsec paragraph, plus editorial fixes.\r\n- Adds Bryton Herdes as an author.\r\n\r\n\r\nIt renders cleanly with kramdown-rfc and xml2rfc.\r\n",
+      "createdAt": "2026-12-10T15:28:55Z",
+      "updatedAt": "2026-12-10T15:56:17Z",
+      "baseRepository": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
+      "baseRefName": "main",
+      "baseRefOid": "c7b2fb32c67cf84a40415bc66d737acc83ee2695",
+      "headRepository": "next-hopself/ietf-draft-marenamat-idr-scrub-bgp-origin",
+      "headRefName": "move-to-grow",
+      "headRefOid": "aaf903eb150a32a802cd534f775089078e4416d5",
+      "closedAt": "2026-12-10T15:56:17Z",
+      "mergedAt": "2026-12-10T15:56:17Z",
+      "mergedBy": "marenamat",
+      "mergeCommit": {
+        "oid": "37f98052b765e40de45ba3c3866b35d891c37f74"
+      },
+      "comments": [],
+      "reviews": []
     }
   ]
 }
