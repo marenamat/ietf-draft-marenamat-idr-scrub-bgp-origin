@@ -152,6 +152,10 @@ going to be IGP (0).
 
 # Operational Considerations
 
+In current implementations, operators can achieve the ORIGIN scrubbing
+specified in {{update-to-the-bgp-origin-attribute-values}} through routing
+policy configuration.
+
 Instead of manipulating ORIGIN, operators may influence route selection
 through other, better-defined techniques, most notably through AS_PATH
 stuffing {{-path-stuffing}} and MED.
