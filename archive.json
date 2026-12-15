@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:26:21.115046+00:00",
+  "timestamp": "2026-12-15T18:03:27.359300+00:00",
   "repo": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
   "labels": [
     {
@@ -168,6 +168,133 @@
       },
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 3,
+      "id": "PR_kwDOQNO3688AAAABXJ-UJg",
+      "title": "Add practical operational recommendations",
+      "url": "https://github.com/marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin/pull/3",
+      "state": "OPEN",
+      "author": "IlianaXn",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Following the discussion in the related [mailing thread](https://mailarchive.ietf.org/arch/msg/grow/A1EPIu15I1sSMs1INi4j66G_t0o/), add\npractical operational recommendations on when and where to rewrite the ORIGIN to IGP (0).\nAnother major point is to reset ORIGIN to IGP for both inbound and outbound eBGP routes.",
+      "createdAt": "2026-12-15T17:37:27Z",
+      "updatedAt": "2026-12-15T18:00:48Z",
+      "baseRepository": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
+      "baseRefName": "main",
+      "baseRefOid": "37f98052b765e40de45ba3c3866b35d891c37f74",
+      "headRepository": "IlianaXn/ietf-draft-marenamat-idr-scrub-bgp-origin",
+      "headRefName": "main",
+      "headRefOid": "32620c48cc59aee2b43f2251e11a84e806b6135c",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOQNO3688AAAABeuXfdw",
+          "commit": {
+            "abbreviatedOid": "0ef3161"
+          },
+          "author": "next-hopself",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:43:36Z",
+          "updatedAt": "2026-12-15T17:43:36Z",
+          "comments": [
+            {
+              "originalPosition": 76,
+              "body": "This is probably the most notable change we are making. I believe IGP should be written in both the inbound/outbound direction, as we are entering a state of perpetual deployment if this document is adopted as BCP guidance. ",
+              "createdAt": "2026-12-15T17:43:36Z",
+              "updatedAt": "2026-12-15T17:43:36Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQNO3688AAAABeuYJuw",
+          "commit": {
+            "abbreviatedOid": "0ef3161"
+          },
+          "author": "next-hopself",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:44:15Z",
+          "updatedAt": "2026-12-15T17:44:15Z",
+          "comments": [
+            {
+              "originalPosition": 98,
+              "body": "This is a good section. ",
+              "createdAt": "2026-12-15T17:44:15Z",
+              "updatedAt": "2026-12-15T17:44:15Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQNO3688AAAABeuZyJA",
+          "commit": {
+            "abbreviatedOid": "0ef3161"
+          },
+          "author": "next-hopself",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:45:50Z",
+          "updatedAt": "2026-12-15T17:45:51Z",
+          "comments": [
+            {
+              "originalPosition": 115,
+              "body": "This shouldn't be in operational considerations, and it's redundant. This is all to be stated in the main proposal section of updating ORIGIN handling. \n\nI would remove all this and revert back to roughly what we had before. ",
+              "createdAt": "2026-12-15T17:45:51Z",
+              "updatedAt": "2026-12-15T17:45:51Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQNO3688AAAABeugaiQ",
+          "commit": {
+            "abbreviatedOid": "0ef3161"
+          },
+          "author": "IlianaXn",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:52:13Z",
+          "updatedAt": "2026-12-15T17:52:14Z",
+          "comments": [
+            {
+              "originalPosition": 115,
+              "body": "Addressed in https://github.com/marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin/pull/3/changes/32620c48cc59aee2b43f2251e11a84e806b6135c",
+              "createdAt": "2026-12-15T17:52:13Z",
+              "updatedAt": "2026-12-15T17:54:56Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQNO3688AAAABeupbfA",
+          "commit": {
+            "abbreviatedOid": "32620c4"
+          },
+          "author": "next-hopself",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T18:00:47Z",
+          "updatedAt": "2026-12-15T18:00:48Z",
+          "comments": [
+            {
+              "originalPosition": 76,
+              "body": "@marenamat please review if you're on the same page here",
+              "createdAt": "2026-12-15T18:00:47Z",
+              "updatedAt": "2026-12-15T18:00:48Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
