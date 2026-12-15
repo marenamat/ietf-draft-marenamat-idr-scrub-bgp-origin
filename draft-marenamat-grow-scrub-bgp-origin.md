@@ -152,17 +152,9 @@ going to be IGP (0).
 
 # Operational Considerations
 
-Operators SHOULD configure their router policies to set the ORIGIN value to
-IGP (0) on all EBGP sessions, on both the receiving side (inbound policy) and
-the sending side (outbound policy). On the receiving side, the ORIGIN rewrite
-SHOULD be the first rule before any further path attribute processing.
-Operators SHOULD configure their routers to set the ORIGIN value to IGP (0)
-when originating a new route into BGP (e.g., to overwrite the INCOMPLETE value
-of redistributed routes).
-
 Instead of manipulating ORIGIN, operators may influence route selection
-through other, better-defined techniques: AS_PATH stuffing {{-path-stuffing}}
-and MED.
+through other, better-defined techniques, most notably through AS_PATH
+stuffing {{-path-stuffing}} and MED.
 
 # Security Considerations
 
