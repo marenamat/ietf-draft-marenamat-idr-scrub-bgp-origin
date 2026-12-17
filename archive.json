@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T18:03:27.359300+00:00",
+  "timestamp": "2026-12-17T04:28:38.351637+00:00",
   "repo": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
   "labels": [
     {
@@ -181,13 +181,13 @@
       "labels": [],
       "body": "Following the discussion in the related [mailing thread](https://mailarchive.ietf.org/arch/msg/grow/A1EPIu15I1sSMs1INi4j66G_t0o/), add\npractical operational recommendations on when and where to rewrite the ORIGIN to IGP (0).\nAnother major point is to reset ORIGIN to IGP for both inbound and outbound eBGP routes.",
       "createdAt": "2026-12-15T17:37:27Z",
-      "updatedAt": "2026-12-15T18:00:48Z",
+      "updatedAt": "2026-12-15T18:07:45Z",
       "baseRepository": "marenamat/ietf-draft-marenamat-idr-scrub-bgp-origin",
       "baseRefName": "main",
       "baseRefOid": "37f98052b765e40de45ba3c3866b35d891c37f74",
       "headRepository": "IlianaXn/ietf-draft-marenamat-idr-scrub-bgp-origin",
       "headRefName": "main",
-      "headRefOid": "32620c48cc59aee2b43f2251e11a84e806b6135c",
+      "headRefOid": "09900aee1d1d436de233c8b2d4b1d5a9d2fb904f",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
