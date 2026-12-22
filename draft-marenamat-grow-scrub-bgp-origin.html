@@ -7,11 +7,12 @@
 <title>Scrubbing BGP ORIGIN Attribute</title>
 <meta content="Maria Matejka" name="author">
 <meta content="Bryton Herdes" name="author">
+<meta content="Iliana Xygkou" name="author">
 <meta content="
        The ORIGIN attribute no longer serves its original purpose on the Internet.
-Yet, the BGP ORIGIN attribute has high priority in the best route
-selection algorithm, right after the AS_PATH length, and it is being used
-inconsistently over the Internet to manipulate the route preference. 
+Yet, the BGP ORIGIN attribute has high priority in the best route selection
+algorithm, right after the AS_PATH length, and it is being used inconsistently
+over the Internet to manipulate the route preference of remote ASes. 
        This document updates RFC 4271 by proposing new operational guidance around
 the ORIGIN attribute to better align with the BGP and Internet we have today. 
     " name="description">
@@ -1051,8 +1052,8 @@ svg {
 <td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
-<td class="left">Matejka &amp; Herdes</td>
-<td class="center">Expires 13 June 2027</td>
+<td class="left">Matejka, et al.</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1068,12 +1069,12 @@ svg {
 <a href="https://www.rfc-editor.org/rfc/rfc4271" class="eref">4271</a> (if approved)</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-10" class="published">10 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
-<dd class="intended-status">Standards Track</dd>
+<dd class="intended-status">Best Current Practice</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-13">13 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1084,6 +1085,10 @@ svg {
       <div class="author-name">B. Herdes</div>
 <div class="org">Cloudflare</div>
 </div>
+<div class="author">
+      <div class="author-name">I. Xygkou</div>
+<div class="org">Georgia Tech</div>
+</div>
 </dd>
 </dl>
 </div>
@@ -1091,9 +1096,9 @@ svg {
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">The ORIGIN attribute no longer serves its original purpose on the Internet.
-Yet, the BGP ORIGIN attribute has high priority in the best route
-selection algorithm, right after the AS_PATH length, and it is being used
-inconsistently over the Internet to manipulate the route preference.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+Yet, the BGP ORIGIN attribute has high priority in the best route selection
+algorithm, right after the AS_PATH length, and it is being used inconsistently
+over the Internet to manipulate the route preference of remote ASes.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 <p id="section-abstract-2">This document updates RFC 4271 by proposing new operational guidance around
 the ORIGIN attribute to better align with the BGP and Internet we have today.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 </section>
@@ -1132,7 +1137,7 @@ the ORIGIN attribute to better align with the BGP and Internet we have today.<a 
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 13 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1212,13 +1217,15 @@ the ORIGIN attribute to better align with the BGP and Internet we have today.<a 
 BGP was not the only full Internet routing protocol, and was slowly replacing
 EGP <span>[<a href="#RFC904" class="cite xref">RFC904</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">EGP is no longer deployed in production networks, but the ORIGIN attribute has
-remained as a well-known, mandatory path attribute. Researchers <span>[<a href="#rewriting-bgp-origin" class="cite xref">rewriting-bgp-origin</a>]</span>
-have found that there are still remnants of the ORIGIN being set to EGP in
-public BGP routes, meaning it has been purposely written as such by operators.
-More importantly, many networks have been found to rewrite the ORIGIN attribute
-indiscriminately <span>[<a href="#origin-attribute-manipulation" class="cite xref">origin-attribute-manipulation</a>]</span> to the IGP (0) value to
-become the best path and attract traffic to or from customers versus their
-competitors.<a href="#section-1-2" class="pilcrow">¶</a></p>
+remained as a well-known, mandatory path attribute. Researchers
+<span>[<a href="#rewriting-bgp-origin" class="cite xref">rewriting-bgp-origin</a>]</span> have found that there are still remnants of the
+ORIGIN being set to EGP in public BGP routes, suggesting it has been purposely
+written as such by operators. More importantly, many networks have been found
+to rewrite the ORIGIN attribute indiscriminately
+<span>[<a href="#origin-attribute-manipulation" class="cite xref">origin-attribute-manipulation</a>]</span> to the IGP (0) value to become the best path
+and attract traffic to or from customers versus their competitors. However,
+any AS along the path may silently rewrite ORIGIN again. Thus, its
+manipulation cannot reliably influence route preference.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This document proposes operational guidance that removes the manipulation
 and competitiveness associated with the ORIGIN attribute.<a href="#section-1-3" class="pilcrow">¶</a></p>
 </section>
@@ -1242,17 +1249,19 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 <p id="section-3-1">The values of the BGP ORIGIN attribute are specified in
 <span><a href="https://rfc-editor.org/rfc/rfc4271#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC4271" class="cite xref">RFC4271</a>]</span>, the Path attribute part, a) ORIGIN (Type Code 1).<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">BGP speakers <span class="bcp14">SHOULD NOT</span> originate BGP announcements with the ORIGIN attribute
-set to any value other than IGP (0), including manually configured static
-routes.<a href="#section-3-2" class="pilcrow">¶</a></p>
+set to any value other than IGP (0), including routes originated from manually
+configured static routes.<a href="#section-3-2" class="pilcrow">¶</a></p>
 <p id="section-3-3">Additionally, BGP speakers <span class="bcp14">SHOULD</span> rewrite any well-formed ORIGIN attribute to
-IGP (0) that they receive from EBGP neighbors, before processing the path
-attributes any further.<a href="#section-3-3" class="pilcrow">¶</a></p>
+IGP (0) on routes received from and advertised to EBGP neighbors. On received
+routes, the rewrite <span class="bcp14">SHOULD</span> be applied before processing the path attributes
+any further.<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">This document updates <span><a href="https://rfc-editor.org/rfc/rfc4271#section-5.1.1" class="relref">Section 5.1.1</a> of [<a href="#RFC4271" class="cite xref">RFC4271</a>]</span>, which states that the ORIGIN
 attribute is generated by the originating speaker and that its value
 "<span class="bcp14">SHOULD NOT</span> be changed by any other speaker". That recommendation does not
 apply to the rewriting specified above.<a href="#section-3-4" class="pilcrow">¶</a></p>
-<p id="section-3-5">The ongoing revision of the BGP-4 specification <span>[<a href="#I-D.ietf-idr-bgp4-rfc4271bis" class="cite xref">I-D.ietf-idr-bgp4-rfc4271bis</a>]</span> removes that
-recommendation, so the guidance in this document is consistent with it as well.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<p id="section-3-5">The ongoing revision of the BGP-4 specification <span>[<a href="#I-D.ietf-idr-bgp4-rfc4271bis" class="cite xref">I-D.ietf-idr-bgp4-rfc4271bis</a>]</span> currently removes
+that recommendation, so the guidance in this document is consistent with it as
+well.<a href="#section-3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="additional-notes">
@@ -1260,11 +1269,14 @@ recommendation, so the guidance in this document is consistent with it as well.<
       <h2 id="name-additional-notes">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-additional-notes" class="section-name selfRef">Additional Notes</a>
       </h2>
-<p id="section-4-1">The ORIGIN scrubbing is designed to happen on the receiving side, so that
-the best route selection algorithm is entered with it being always zero,
-effectively rendering the step b) of <span><a href="https://rfc-editor.org/rfc/rfc4271#section-9.1.2.2" class="relref">Section 9.1.2.2</a> of [<a href="#RFC4271" class="cite xref">RFC4271</a>]</span> void.
-Yet, if somebody wants to re-use the attribute locally for any custom purpose,
-the algorithms are still there.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">The ORIGIN scrubbing is designed to happen on both the receiving and the
+sending side. Scrubbing on the receiving side ensures that the best route
+selection algorithm is entered with it being always zero, effectively
+rendering the step b) of <span><a href="https://rfc-editor.org/rfc/rfc4271#section-9.1.2.2" class="relref">Section 9.1.2.2</a> of [<a href="#RFC4271" class="cite xref">RFC4271</a>]</span> void. Scrubbing on the
+sending side ensures that neighbors receive ORIGIN set to IGP (0), even if
+they do not scrub it themselves. Yet, if an operator wants to re-use the
+attribute locally for any custom purpose, they can still do so, as the
+algorithms remain in place.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <p id="section-4-2">For the purposes of route aggregation as of <span><a href="https://rfc-editor.org/rfc/rfc4271#section-9.2.2.2" class="relref">Section 9.2.2.2</a> of [<a href="#RFC4271" class="cite xref">RFC4271</a>]</span>,
 with the scrubbed ORIGINs on input, all the ORIGINs on the output are also
 going to be IGP (0).<a href="#section-4-2" class="pilcrow">¶</a></p>
@@ -1275,8 +1287,12 @@ going to be IGP (0).<a href="#section-4-2" class="pilcrow">¶</a></p>
       <h2 id="name-operational-considerations">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
       </h2>
-<p id="section-5-1">All the results achievable by manipulating this attribute may be instead achieved
-by other techniques, most notably by AS_PATH stuffing, LOCAL_PREF, and MED <span>[<a href="#I-D.ietf-grow-as-path-prepending" class="cite xref">I-D.ietf-grow-as-path-prepending</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">In current implementations, operators can achieve the ORIGIN scrubbing
+specified in <a href="#update-to-the-bgp-origin-attribute-values" class="auto internal xref">Section 3</a> through routing
+policy configuration.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">Instead of manipulating ORIGIN, operators may influence route selection
+through other, better-defined techniques, most notably through AS_PATH
+stuffing <span>[<a href="#I-D.ietf-grow-as-path-prepending" class="cite xref">I-D.ietf-grow-as-path-prepending</a>]</span> and MED.<a href="#section-5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-considerations">
@@ -1284,9 +1300,8 @@ by other techniques, most notably by AS_PATH stuffing, LOCAL_PREF, and MED <span
       <h2 id="name-security-considerations">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-6-1">Originating a route with a non-zero value of the ORIGIN attribute makes
-the route prone to unwanted prioritization by the intermediate ASes.
-Scrubbing the attribute removes this possible traffic redirection problem.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-1">This document does not introduce any new security considerations beyond those
+already described in <span>[<a href="#RFC4271" class="cite xref">RFC4271</a>]</span> and <span>[<a href="#RFC4272" class="cite xref">RFC4272</a>]</span>.<a href="#section-6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -1346,8 +1361,12 @@ Scrubbing the attribute removes this possible traffic redirection problem.<a hre
 <span class="refAuthor">Bensley, J.</span>, <span class="refTitle">"Rewriting BGP Origin"</span>, <time datetime="2025-10-22" class="refDate">22 October 2025</time>, <span>&lt;<a href="https://ripe91.ripe.net/programme/meeting-plan/sessions/30/GJ8PFJ/">https://ripe91.ripe.net/programme/meeting-plan/sessions/30/GJ8PFJ/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC904">[RFC904]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Mills, D.</span>, <span class="refTitle">"Exterior Gateway Protocol formal specification"</span>, <span class="seriesInfo">RFC 904</span>, <span class="seriesInfo">DOI 10.17487/RFC904</span>, <time datetime="1984-04" class="refDate">April 1984</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc904">https://www.rfc-editor.org/rfc/rfc904</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4272">[RFC4272]</dt>
+      <dd>
+<span class="refAuthor">Murphy, S.</span>, <span class="refTitle">"BGP Security Vulnerabilities Analysis"</span>, <span class="seriesInfo">RFC 4272</span>, <span class="seriesInfo">DOI 10.17487/RFC4272</span>, <time datetime="2006-01" class="refDate">January 2006</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4272">https://www.rfc-editor.org/rfc/rfc4272</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1359,9 +1378,9 @@ Scrubbing the attribute removes this possible traffic redirection problem.<a hre
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-A-1">The authors wish to thank James Bensley, Gert Doering, Wolfgang Tremmel,
-Ondřej Zajíček, and Alexander Zubkov for valuable comments, suggestions and
-discussions on the topic and text of the document.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-1">The authors wish to thank James Bensley, Gert Doering, William McCall, John
+Scudder, Wolfgang Tremmel, Ondřej Zajíček, and Alexander Zubkov for valuable
+comments, suggestions and discussions on the topic and text of the document.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
@@ -1391,6 +1410,17 @@ discussions on the topic and text of the document.<a href="#appendix-A-1" class=
 <div class="email">
 <span>Email:</span>
 <a href="mailto:bryton@cloudflare.com" class="email">bryton@cloudflare.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Iliana Xygkou</span></div>
+<div dir="auto" class="left"><span class="org">Georgia Tech</span></div>
+<div dir="auto" class="left">
+<span class="locality">Atlanta</span>, <span class="region">Georgia</span> </div>
+<div dir="auto" class="left"><span class="country-name">United States of America</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:ixygkou3@gatech.edu" class="email">ixygkou3@gatech.edu</a>
 </div>
 </address>
 </section>

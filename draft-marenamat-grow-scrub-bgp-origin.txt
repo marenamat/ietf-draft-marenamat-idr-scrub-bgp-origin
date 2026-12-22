@@ -5,8 +5,10 @@
 Global Routing Operations                                     M. Matejka
 Internet-Draft                                                    CZ.NIC
 Updates: 4271 (if approved)                                    B. Herdes
-Intended status: Standards Track                              Cloudflare
-Expires: 13 June 2027                                   10 December 2026
+Intended status: Best Current Practice                        Cloudflare
+Expires: 25 June 2027                                          I. Xygkou
+                                                            Georgia Tech
+                                                        22 December 2026
 
 
                      Scrubbing BGP ORIGIN Attribute
@@ -18,7 +20,7 @@ Abstract
    Internet.  Yet, the BGP ORIGIN attribute has high priority in the
    best route selection algorithm, right after the AS_PATH length, and
    it is being used inconsistently over the Internet to manipulate the
-   route preference.
+   route preference of remote ASes.
 
    This document updates RFC 4271 by proposing new operational guidance
    around the ORIGIN attribute to better align with the BGP and Internet
@@ -59,7 +61,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 13 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -99,12 +101,14 @@ Table of Contents
    EGP is no longer deployed in production networks, but the ORIGIN
    attribute has remained as a well-known, mandatory path attribute.
    Researchers [rewriting-bgp-origin] have found that there are still
-   remnants of the ORIGIN being set to EGP in public BGP routes, meaning
-   it has been purposely written as such by operators.  More
+   remnants of the ORIGIN being set to EGP in public BGP routes,
+   suggesting it has been purposely written as such by operators.  More
    importantly, many networks have been found to rewrite the ORIGIN
    attribute indiscriminately [origin-attribute-manipulation] to the IGP
    (0) value to become the best path and attract traffic to or from
-   customers versus their competitors.
+   customers versus their competitors.  However, any AS along the path
+   may silently rewrite ORIGIN again.  Thus, its manipulation cannot
+   reliably influence route preference.
 
    This document proposes operational guidance that removes the
    manipulation and competitiveness associated with the ORIGIN
@@ -124,11 +128,12 @@ Table of Contents
    of [RFC4271], the Path attribute part, a) ORIGIN (Type Code 1).
 
    BGP speakers SHOULD NOT originate BGP announcements with the ORIGIN
-   attribute set to any value other than IGP (0), including manually
-   configured static routes.
+   attribute set to any value other than IGP (0), including routes
+   originated from manually configured static routes.
 
    Additionally, BGP speakers SHOULD rewrite any well-formed ORIGIN
-   attribute to IGP (0) that they receive from EBGP neighbors, before
+   attribute to IGP (0) on routes received from and advertised to EBGP
+   neighbors.  On received routes, the rewrite SHOULD be applied before
    processing the path attributes any further.
 
    This document updates Section 5.1.1 of [RFC4271], which states that
@@ -137,16 +142,19 @@ Table of Contents
    recommendation does not apply to the rewriting specified above.
 
    The ongoing revision of the BGP-4 specification
-   [I-D.ietf-idr-bgp4-rfc4271bis] removes that recommendation, so the
-   guidance in this document is consistent with it as well.
+   [I-D.ietf-idr-bgp4-rfc4271bis] currently removes that recommendation,
+   so the guidance in this document is consistent with it as well.
 
 4.  Additional Notes
 
-   The ORIGIN scrubbing is designed to happen on the receiving side, so
-   that the best route selection algorithm is entered with it being
-   always zero, effectively rendering the step b) of Section 9.1.2.2 of
-   [RFC4271] void.  Yet, if somebody wants to re-use the attribute
-   locally for any custom purpose, the algorithms are still there.
+   The ORIGIN scrubbing is designed to happen on both the receiving and
+   the sending side.  Scrubbing on the receiving side ensures that the
+   best route selection algorithm is entered with it being always zero,
+   effectively rendering the step b) of Section 9.1.2.2 of [RFC4271]
+   void.  Scrubbing on the sending side ensures that neighbors receive
+   ORIGIN set to IGP (0), even if they do not scrub it themselves.  Yet,
+   if an operator wants to re-use the attribute locally for any custom
+   purpose, they can still do so, as the algorithms remain in place.
 
    For the purposes of route aggregation as of Section 9.2.2.2 of
    [RFC4271], with the scrubbed ORIGINs on input, all the ORIGINs on the
@@ -154,16 +162,18 @@ Table of Contents
 
 5.  Operational Considerations
 
-   All the results achievable by manipulating this attribute may be
-   instead achieved by other techniques, most notably by AS_PATH
-   stuffing, LOCAL_PREF, and MED [I-D.ietf-grow-as-path-prepending].
+   In current implementations, operators can achieve the ORIGIN
+   scrubbing specified in Section 3 through routing policy
+   configuration.
+
+   Instead of manipulating ORIGIN, operators may influence route
+   selection through other, better-defined techniques, most notably
+   through AS_PATH stuffing [I-D.ietf-grow-as-path-prepending] and MED.
 
 6.  Security Considerations
 
-   Originating a route with a non-zero value of the ORIGIN attribute
-   makes the route prone to unwanted prioritization by the intermediate
-   ASes.  Scrubbing the attribute removes this possible traffic
-   redirection problem.
+   This document does not introduce any new security considerations
+   beyond those already described in [RFC4271] and [RFC4272].
 
 7.  IANA Considerations
 
@@ -218,11 +228,16 @@ Table of Contents
               specification", RFC 904, DOI 10.17487/RFC904, April 1984,
               <https://www.rfc-editor.org/rfc/rfc904>.
 
+   [RFC4272]  Murphy, S., "BGP Security Vulnerabilities Analysis",
+              RFC 4272, DOI 10.17487/RFC4272, January 2006,
+              <https://www.rfc-editor.org/rfc/rfc4272>.
+
 Acknowledgments
 
-   The authors wish to thank James Bensley, Gert Doering, Wolfgang
-   Tremmel, Ondřej Zajíček, and Alexander Zubkov for valuable comments,
-   suggestions and discussions on the topic and text of the document.
+   The authors wish to thank James Bensley, Gert Doering, William
+   McCall, John Scudder, Wolfgang Tremmel, Ondřej Zajíček, and Alexander
+   Zubkov for valuable comments, suggestions and discussions on the
+   topic and text of the document.
 
 Authors' Addresses
 
@@ -239,3 +254,10 @@ Authors' Addresses
    Champaign, Illinois
    United States of America
    Email: bryton@cloudflare.com
+
+
+   Iliana Xygkou
+   Georgia Tech
+   Atlanta, Georgia
+   United States of America
+   Email: ixygkou3@gatech.edu
